@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频号发布"
+  short_description: "批量发布医生 IP 视频号定时视频并校验列表闭环证据"
+  default_prompt: "Use $wechat-channels-publish to publish the next WeChat Channels episode with the exact scheduled time."
