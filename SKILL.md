@@ -40,6 +40,7 @@ open -na "Google Chrome" --args \
 | CDP port is uncertain | Scan likely local ports and choose the logged-in `channels.weixin.qq.com` page. |
 | Page matches the stable 视频号 creator flow | Let the script handle upload, copy, tags, subtitle, location, original, schedule, final pause, publish, and list verification. |
 | Location, original declaration, schedule picker, or a modal gets stuck | Inspect current state; if the same widget resists 2-3 focused attempts, use Codex takeover for that widget and return to script verification. |
+| Original is checked but a leaving dialog remains | Complete the dialog's leave lifecycle; never click its close/cancel control after the outer original checkbox is committed. |
 | Login, QR scan, CAPTCHA, or risk-control appears | Stop and ask the user. |
 | Current draft may be for the wrong episode | Stop; do not publish until the content and episode are verified. |
 | Publish appears successful | Verify `channels.weixin.qq.com/platform/post/list` contains the target content and exact schedule text. |
@@ -79,6 +80,7 @@ Before claiming completion:
 - Run `node --test scripts/wechat_channels_publish_cdp.test.mjs`.
 - For live publish, collect list-page evidence for every episode: target content head plus exact text such as `将于2026年07月14日 18:00发表`.
 - Check the script state includes `uploaded`, `contentFilled`, `tagsFilled`, `subtitleFilled`, `locationSelected`, `originalChecked`, `scheduleSelected`, and `publishButtonEnabled`.
+- Re-check `originalChecked` after schedule commitment so stale-dialog cleanup cannot silently cancel the declaration.
 - If script code changed, stage only intended files and inspect the staged diff before committing.
 
 ## More Detail

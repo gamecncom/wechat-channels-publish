@@ -94,6 +94,8 @@ The original declaration must be real, not a visual assumption.
 - Verify the outer `.declare-original-checkbox` has `.ant-checkbox-checked`.
 - If a popup opens, check the protocol box and click the visible `声明原创`/confirm button.
 - If the component state is dirty after repeated attempts, Codex may use a brief state takeover, then re-read the outer checked state.
+- Once the outer checkbox is checked, a stale `fade-leave` original dialog must be finished through its transition lifecycle. Do not click close or cancel, because that can revert the committed original state before schedule setup.
+- Re-read the outer checkbox after schedule commitment, not only immediately after the original component action.
 - Do not publish if `originalChecked` is false in the final readiness state.
 
 ## Location Rule
@@ -177,5 +179,6 @@ The skill must prevent these regressions:
 - continuing a batch after an unverified or uncertain episode;
 - trusting visible schedule text without component-state commitment;
 - trusting original declaration unless the outer checkbox is confirmed;
+- closing a leaving original dialog after the outer checkbox is committed and thereby cancelling the declaration;
 - repeatedly modifying the script when a one-step takeover is lower risk;
 - committing unrelated dirty files while preserving a working publisher.
