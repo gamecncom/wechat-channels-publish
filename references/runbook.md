@@ -34,8 +34,8 @@ For a numbered range, make an explicit table before publishing:
 Run dry-runs for the first and last target:
 
 ```bash
-WECHAT_CHANNELS_CDP_URL=http://localhost:9222 node scripts/wechat_channels_publish_cdp.mjs 41 --schedule "2026-07-06 12:10" --dry-run
-WECHAT_CHANNELS_CDP_URL=http://localhost:9222 node scripts/wechat_channels_publish_cdp.mjs 50 --schedule "2026-07-14 18:00" --dry-run
+WECHAT_CHANNELS_CDP_URL=http://localhost:9222 node scripts/wechat_channels_publish_cdp.mjs 41 --video "/absolute/path/episode-41-final.mov" --schedule "2026-07-06 12:10" --dry-run
+WECHAT_CHANNELS_CDP_URL=http://localhost:9222 node scripts/wechat_channels_publish_cdp.mjs 50 --video "/absolute/path/episode-50-final.mov" --schedule "2026-07-14 18:00" --dry-run
 ```
 
 Confirm the dry-run resolves:
@@ -47,6 +47,8 @@ Confirm the dry-run resolves:
 - location query, usually `半山东路 1 号`;
 - exact schedule.
 
+When a folder contains several `.mov`/`.mp4` files, compare the candidates and pass the reviewed final asset through `--video`. Do not rely on automatic filename ordering.
+
 ## Script-Owned Steps
 
 Let the script handle these whenever the current page matches the stable 视频号 flow:
@@ -57,6 +59,7 @@ Let the script handle these whenever the current page matches the stable 视频�
 - default location search and committed-state verification;
 - original declaration flow;
 - schedule radio and `post-time-wrap` state commitment;
+- schedule-display retry when component state is correct but the visible picker is overwritten by its initialization pass;
 - video-ready and publish-button readiness checks;
 - random 1-10 second pause before final publish click;
 - final publish click through footer `.form-btns`;
@@ -115,6 +118,7 @@ The schedule must be committed to component state, not only typed into visible i
 - Commit date/time through `post-time-wrap`.
 - Verify `effectiveTime` and `tempPost.effectiveTime` match the requested schedule.
 - Verify the visible date input still shows `YYYY-MM-DD HH:mm` after blur.
+- If the first component write leaves the backend time correct but the visible picker wrong, allow one scripted display resynchronization, then verify both signals again.
 - The final list page must show `将于YYYY年MM月DD日 HH:mm发表`.
 
 ## Publish Verification Rule
@@ -135,9 +139,10 @@ Use this order when CDP or page state breaks:
 1. Read current URL, iframe URL, and visible form/list state.
 2. Check whether the draft is the target episode.
 3. If the draft is correct and mostly filled, prefer `--resume-current`.
-4. If the page is dirty but recoverable, take over the single stuck widget.
-5. If the draft is wrong or uncertain, stop before publishing.
-6. If the target is unrecoverable, reopen only in the same logged-in CDP profile/window.
+4. After a CDP command timeout, let the old in-page operation settle before resuming so two schedule writes do not compete.
+5. If the page is dirty but recoverable, take over the single stuck widget.
+6. If the draft is wrong or uncertain, stop before publishing.
+7. If the target is unrecoverable, reopen only in the same logged-in CDP profile/window.
 
 ## Batch Stop Rules
 

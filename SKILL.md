@@ -14,7 +14,7 @@ Project root: `/Users/lilongfei/医生 IP 运营项目`
 Primary script:
 
 ```bash
-WECHAT_CHANNELS_CDP_URL=http://localhost:9222 node scripts/wechat_channels_publish_cdp.mjs 41 --schedule "2026-07-06 12:10" --publish
+WECHAT_CHANNELS_CDP_URL=http://localhost:9222 node scripts/wechat_channels_publish_cdp.mjs 41 --video "/absolute/path/final.mov" --schedule "2026-07-06 12:10" --publish
 ```
 
 Dry-run before live publishing:
@@ -43,6 +43,7 @@ open -na "Google Chrome" --args \
 | Original is checked but a leaving dialog remains | Complete the dialog's leave lifecycle; never click its close/cancel control after the outer original checkbox is committed. |
 | Login, QR scan, CAPTCHA, or risk-control appears | Stop and ask the user. |
 | Current draft may be for the wrong episode | Stop; do not publish until the content and episode are verified. |
+| An episode folder has multiple `.mov`/`.mp4` outputs | Pass the reviewed final asset with `--video`; do not let filename ordering choose it. |
 | Publish appears successful | Verify `channels.weixin.qq.com/platform/post/list` contains the target content and exact schedule text. |
 | A stable failure repeats across episodes | Patch the script narrowly and add or extend tests before continuing the batch. |
 
@@ -51,7 +52,7 @@ open -na "Google Chrome" --args \
 1. Confirm the user authorized the exact publish range and final click.
 2. Confirm the working directory is `/Users/lilongfei/医生 IP 运营项目`.
 3. Confirm the correct CDP Chrome page is logged in; prefer the existing page.
-4. Run dry-run for the first and last target episode.
+4. Run dry-run for the first and last target episode, and verify the exact `videoPath`; use `--video` whenever multiple outputs exist.
 5. Publish a single episode with the CDP script.
 6. If the script fails, classify the failure before acting:
    - deterministic selector/state bug: patch script and test;
@@ -67,7 +68,7 @@ open -na "Google Chrome" --args \
 Use resume only after inspecting the current draft state:
 
 ```bash
-WECHAT_CHANNELS_CDP_URL=http://localhost:9222 node scripts/wechat_channels_publish_cdp.mjs 41 --schedule "2026-07-06 12:10" --publish --resume-current
+WECHAT_CHANNELS_CDP_URL=http://localhost:9222 node scripts/wechat_channels_publish_cdp.mjs 41 --video "/absolute/path/final.mov" --schedule "2026-07-06 12:10" --publish --resume-current
 ```
 
 If the logged-in page is on another CDP port, replace `http://localhost:9222` with the discovered port.
